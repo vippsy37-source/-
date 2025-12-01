@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>인터넷 안전 OX 여행</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(#b3e5fc, #e1f5fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffffdd;
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #e0f2f1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: #4db6ac;
+      transition: width 0.3s ease;
+    }
+
+    .place-tag {
+      display: inline-block;
+      background: #ffe082;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .question-card {
+      background: #fffde7;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 2px solid #fff9c4;
+    }
+
+    .character-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .character-emoji {
+      font-size: 2rem;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .image-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .image-wrap img {
+      max-width: 100%;
+      border-radius: 16px;
+      border: 2px solid #ffecb3;
+    }
+
+    .audio-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #e1f5fe;
+      box-shadow: 0 2px 0 #b3e5fc;
+    }
+
+    .audio-button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .choice-btn {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      font-size: 2.5rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    .choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+      filter: brightness(0.95);
+    }
+
+    .choice-o {
+      background: #c8e6c9;
+    }
+
+    .choice-x {
+      background: #ffcdd2;
+    }
+
+    .message {
+      text-align: center;
+      min-height: 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .message.correct {
+      color: #00796b;
+    }
+
+    .message.wrong {
+      color: #c62828;
+    }
+
+    .next-info {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .restart-btn {
+      display: none;
+      margin: 12px auto 0;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #80deea;
+      box-shadow: 0 3px 0 #4dd0e1;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .restart-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">인터넷 안전 OX 여행</div>
+    <div class="subtitle">문제를 듣고 O / X 를 눌러 다음 여행지로 가요!</div>
+
+    <div class="progress">
+      <span id="progressText">1 / 1</span>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="place-tag" id="placeName">1번 장소</div>
+
+    <div class="question-card">
+      <div class="character-row">
+        <div class="character-emoji" id="characterEmoji">🐰</div>
+        <div class="question-text" id="questionText">
+          여기에 문제가 들어가요.
+        </div>
+      </div>
+
+      <div class="image-wrap">
+        <img id="questionImage" src="" alt="문제 그림" />
+      </div>
+
+      <button class="audio-button" id="audioButton">
+        🔊 문제 다시 듣기
+      </button>
+    </div>
+
+    <div class="choices">
+      <button class="choice-btn choice-o" data-answer="O">O</button>
+      <button class="choice-btn choice-x" data-answer="X">X</button>
+    </div>
+
+    <div class="message" id="message"></div>
+    <div class="next-info" id="nextInfo"></div>
+
+    <button class="restart-btn" id="restartButton">처음부터 다시 여행하기</button>
+  </div>
+
+  <script>
+    // ====== 1. 퀴즈 데이터 (학습지 내용을 OX로 구성) ======
+    const quizList = [
+      {
+        placeName: "1번 여행지 : 낯선 링크",
+        character: "🐰",
+        question: "모르는 사람이 보낸 인터넷 링크는 함부로 누르면 안 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EB%82%AF%EC%84%A0+%EB%A7%81%ED%81%AC",
+        answer: "O",
+      },
+      {
+        placeName: "2번 여행지 : 인터넷 친구",
+        character: "🐻",
+        question: "인터넷에서 만난 처음 보는 사람에게 내 이름이나 집 주소를 알려줘도 괜찮다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%9D%B8%ED%84%B0%EB%84%B7+%EC%B9%9C%EA%B5%AC",
+        answer: "X",
+      },
+      {
+        placeName: "3번 여행지 : 이메일 상자",
+        character: "🐥",
+        question: "모르는 사람이 보낸 이메일에 있는 첨부 파일은 열어보지 않는 것이 안전하다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%9D%B4%EB%A9%94%EC%9D%BC+%EC%B2%A8%EB%B6%80%ED%8C%8C%EC%9D%BC",
+        answer: "O",
+      },
+      {
+        placeName: "4번 여행지 : 재미있는 그림",
+        character: "🦊",
+        question: "인터넷에서 본 재미있는 그림이나 동영상을 마음대로 다른 사람에게 보내도 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EA%B7%B8%EB%A6%BC+%EB%8F%99%EC%98%81%EC%83%81",
+        answer: "X",
+      },
+      {
+        placeName: "5번 여행지 : 이벤트 당첨",
+        character: "🐰",
+        question: "사이트에서 '이벤트 당첨'이라는 메시지를 받으면 바로 클릭해도 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%9D%B4%EB%B2%A4%ED%8A%B8+%EB%8B%B9%EC%B2%A8",
+        answer: "X",
+      },
+      {
+        placeName: "6번 여행지 : 다시 한 번 링크",
+        character: "🐻",
+        question: "모르는 사람이 보낸 인터넷 링크는 함부로 누르면 안 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EB%8B%B9%EC%B2%A8+%EB%A7%81%ED%81%AC+%EB%8B%A4%EC%8B%9C",
+        answer: "O",
+      },
+      {
+        placeName: "7번 여행지 : 나쁜 말, 나쁜 그림",
+        character: "🐥",
+        question: "인터넷에서 본 나쁜 말이나 그림은 나에게도 나쁜 영향을 줄 수 있다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EB%82%98%EC%81%9C+%EB%A7%90+%EA%B7%B8%EB%A6%BC",
+        answer: "O",
+      },
+      {
+        placeName: "8번 여행지 : 건강 지키기",
+        character: "🦊",
+        question: "인터넷을 너무 오래 사용하면 눈이 아프거나 몸이 힘들 수 있다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EB%85%B8%ED%8A%B8%EB%B6%81+%EA%B1%B4%EA%B0%95",
+        answer: "O",
+      },
+      {
+        placeName: "9번 여행지 : 쿠키 알림",
+        character: "🐰",
+        question: "사이트에서 '쿠키를 받아요'라는 메시지가 나오면 무조건 '확인'을 눌러도 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%BF%A0%ED%82%A4+%EC%95%8C%EB%A6%BC",
+        answer: "X",
+      },
+      {
+        placeName: "10번 여행지 : 어른에게 물어보기",
+        character: "🐻",
+        question: "인터넷에서 궁금한 것을 찾을 때는 어른의 도움을 받는 것이 좋다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%96%B4%EB%A5%B8%EC%97%90%EA%B2%8C+%EB%AC%BC%EC%96%B4%EB%B3%B4%EA%B8%B0",
+        answer: "O",
+      },
+      {
+        placeName: "11번 여행지 : 이상한 광고",
+        character: "🐥",
+        question: "인터넷에서 재미있는 동영상을 보다가 이상한 광고가 나오면 그냥 닫으면 된다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%9D%B4%EC%83%81%ED%95%9C+%EA%B4%91%EA%B3%A0",
+        answer: "O",
+      },
+      {
+        placeName: "12번 여행지 : 가장 중요한 것은?",
+        character: "🦊",
+        question: "인터넷을 사용할 때 가장 중요한 것은 '안전하게 사용하는 것'이다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%95%88%EC%A0%84%ED%95%9C+%EC%82%AC%EC%9A%A9",
+        answer: "O",
+      },
+      {
+        placeName: "13번 여행지 : 진짜일까, 아닐까?",
+        character: "🐰",
+        question: "인터넷에서 본 내용이 모두 진짜라고 믿어도 괜찮아요. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%A7%84%EC%A7%9C%EC%9D%BC%EA%B9%8C",
+        answer: "X",
+      },
+      {
+        placeName: "14번 여행지 : 손 씻기",
+        character: "🐻",
+        question: "컴퓨터나 스마트폰을 사용한 후에는 손을 깨끗하게 씻는 것이 좋다. O일까요, X일까요?",
+        image: "https://via.placeholder.com/400x220.png?text=%EC%86%90+%EC%94%80%EA%B8%B0",
+        answer: "O",
+      }
+    ];
+
+    let currentIndex = 0;
+    const total = quizList.length;
+
+    // DOM 요소
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const placeName = document.getElementById("placeName");
+    const characterEmoji = document.getElementById("characterEmoji");
+    const questionText = document.getElementById("questionText");
+    const questionImage = document.getElementById("questionImage");
+    const audioButton = document.getElementById("audioButton");
+    const messageEl = document.getElementById("message");
+    const nextInfoEl = document.getElementById("nextInfo");
+    const restartButton = document.getElementById("restartButton");
+    const choiceButtons = document.querySelectorAll(".choice-btn");
+
+    // ====== 2. 문제 표시 ======
+    function renderQuestion() {
+      const data = quizList[currentIndex];
+
+      progressText.textContent = `${currentIndex + 1} / ${total}`;
+      const percent = ((currentIndex + 1) / total) * 100;
+      progressBar.style.width = `${percent}%`;
+
+      placeName.textContent = data.placeName;
+      characterEmoji.textContent = data.character;
+      questionText.textContent = data.question;
+      questionImage.src = data.image;
+
+      messageEl.textContent = "";
+      messageEl.classList.remove("correct", "wrong");
+      nextInfoEl.textContent = "";
+
+      speakQuestion(data.question);
+    }
+
+    // ====== 3. 음성으로 문제 읽어주기 ======
+    function speakQuestion(text) {
+      if (!("speechSynthesis" in window)) {
+        console.warn("이 브라우저는 음성 합성을 지원하지 않습니다.");
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ko-KR";
+      utter.rate = 1;
+      utter.pitch = 1.1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    audioButton.addEventListener("click", () => {
+      const data = quizList[currentIndex];
+      speakQuestion(data.question);
+    });
+
+    // ====== 4. 정답 체크 ======
+    function checkAnswer(userAnswer) {
+      const data = quizList[currentIndex];
+      const isCorrect = userAnswer === data.answer;
+
+      if (isCorrect) {
+        messageEl.textContent = "정답이에요! 멋진 안전 여행자예요 🌈";
+        messageEl.classList.remove("wrong");
+        messageEl.classList.add("correct");
+
+        if (currentIndex < total - 1) {
+          nextInfoEl.textContent = "다음 여행지로 떠나 볼까요?";
+          setTimeout(() => {
+            currentIndex++;
+            renderQuestion();
+          }, 1200);
+        } else {
+          nextInfoEl.textContent = "모든 여행지를 다 돌았어요! 최고예요 👑";
+          restartButton.style.display = "block";
+        }
+      } else {
+        messageEl.textContent = "아쉬워요. 다시 한 번 생각해 볼까요? 😮";
+        messageEl.classList.remove("correct");
+        messageEl.classList.add("wrong");
+        nextInfoEl.textContent = "힌트: 인터넷 안전을 꼭 떠올려 보세요!";
+      }
+    }
+
+    choiceButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const userAnswer = btn.dataset.answer;
+        checkAnswer(userAnswer);
+      });
+    });
+
+    restartButton.addEventListener("click", () => {
+      currentIndex = 0;
+      restartButton.style.display = "none";
+      renderQuestion();
+    });
+
+    // 첫 문제 보여주기
+    renderQuestion();
+  </script>
+</body>
+</html>
